@@ -580,6 +580,14 @@ def bangun_dokumen(c: dict) -> dict:
                   "partikel, atau efek visual lain agar halaman ringan dan "
                   "tenang. Kaki setiap halaman memuat disclaimer bahwa skor "
                   "berasal dari dataset lokal dan bukan jaminan nilai."),
+            ("p", "Kode sumber, data, dan aplikasi demo tersedia daring agar "
+                  "penguji dapat memeriksa dan mencoba langsung:"),
+            ("tautan", [
+                ("Repositori GitHub",
+                 "https://github.com/maling-mangga/plant-disease"),
+                ("Aplikasi demo",
+                 "https://penyakit-tanaman-v2.streamlit.app/"),
+            ]),
             ("h2", "4.8 Pembahasan", "b4_8"),
             ("p", "Hasil ini menjawab rumusan masalah: Random Forest menjadi "
                   "algoritma terbaik pada data ini, ketidakseimbangan kelas "
@@ -878,6 +886,21 @@ class MakalahPDF(__import__("fpdf").FPDF):
             self.cell(0, 6, baris, new_x="LMARGIN", new_y="NEXT")
         self.ln(2)
 
+    def tautan(self, items: list[tuple[str, str]]):
+        x0 = self.l_margin + 8
+        for label, url in items:
+            self.set_x(x0)
+            self.set_font("times", "", 12)
+            self.set_text_color(0, 0, 0)
+            self.cell(self.get_string_width(label + ": ") + 1, 8.5,
+                      label + ": ", new_x="END", new_y="LAST")
+            self.set_font("times", "U", 12)
+            self.set_text_color(0, 0, 255)
+            self.cell(0, 8.5, url, link=url,
+                      new_x="LMARGIN", new_y="NEXT")
+        self.set_text_color(0, 0, 0)
+        self.ln(2)
+
     def baris_daftar(self, label: str, key: str):
         num = self.numbers.get(key, "00") if self.numbers else "00"
         self.set_font("times", "", 12)
@@ -982,6 +1005,8 @@ def render_pdf(doc: dict, logo: str, numbers: dict[str, str] | None,
                 pdf.gambar(blok[1], blok[2], blok[5], blok[4])
             elif blok[0] == "break":
                 pdf.add_page()
+            elif blok[0] == "tautan":
+                pdf.tautan(blok[1])
     pdf.bab("DAFTAR PUSTAKA", "", "pustaka")
     for ref in doc["pustaka"]:
         pdf.paragraf(ref)
@@ -993,6 +1018,8 @@ def render_pdf(doc: dict, logo: str, numbers: dict[str, str] | None,
             pdf.tabel(blok[1], blok[3], blok[4], blok[5], blok[6], blok[7])
         elif blok[0] == "code":
             pdf.kode(blok[1])
+        elif blok[0] == "tautan":
+            pdf.tautan(blok[1])
     if target is not None:
         pdf.output(str(target))
     return pdf
@@ -1098,9 +1125,48 @@ def render_docx(doc: dict, logo: str, target: Path):
         p.add_run().add_picture(str(GAMBAR / nama), width=Cm(lebar_cm))
         para(caption, tengah=True, ukuran=12, ganda=False)
 
+    def tautan(items: list[tuple[str, str]]):
+        for label, url in items:
+            p = d.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.8)
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_after = Pt(0)
+            r = p.add_run(label + ": ")
+            r.font.name = "Times New Roman"
+            r.font.size = Pt(12)
+            r_id = p.part.relate_to(
+                url,
+                "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+                is_external=True)
+            el = OxmlElement("w:hyperlink")
+            el.set(qn("r:id"), r_id)
+            run = OxmlElement("w:r")
+            rpr = OxmlElement("w:rPr")
+            rf = OxmlElement("w:rFonts")
+            rf.set(qn("w:ascii"), "Times New Roman")
+            rf.set(qn("w:hAnsi"), "Times New Roman")
+            sz = OxmlElement("w:sz")
+            sz.set(qn("w:val"), "24")
+            col = OxmlElement("w:color")
+            col.set(qn("w:val"), "0000FF")
+            und = OxmlElement("w:u")
+            und.set(qn("w:val"), "single")
+            rpr.append(rf)
+            rpr.append(sz)
+            rpr.append(col)
+            rpr.append(und)
+            teks = OxmlElement("w:t")
+            teks.text = url
+            run.append(rpr)
+            run.append(teks)
+            el.append(run)
+            p._p.append(el)
+
     def blok(blok):
         if blok[0] == "p":
             para(blok[1])
+        elif blok[0] == "tautan":
+            tautan(blok[1])
         elif blok[0] == "h2":
             h2(blok[1])
         elif blok[0] == "list":
