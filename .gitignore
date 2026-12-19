@@ -2,3 +2,7 @@ __pycache__/
 .pytest_cache/
 .streamlit/secrets.toml
 *.pyc
+.venv/
+venv/
+logs-*.txt
+*.log

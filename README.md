@@ -1,8 +1,14 @@
 # Rimba Sekar: Diagnosis Penyakit Tanaman
 
+[![test](https://github.com/maling-mangga/plant-disease/actions/workflows/test.yml/badge.svg)](https://github.com/maling-mangga/plant-disease/actions/workflows/test.yml)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.68-FF4B4B?logo=streamlit)](https://penyakit-tanaman-v2.streamlit.app/)
+[![Python](https://img.shields.io/badge/Python-3.14-blue?logo=python)](https://www.python.org/)
+
 Aplikasi web untuk mendiagnosis penyakit tanaman dari kondisi
 lingkungan: suhu udara, kelembapan udara, curah hujan, dan pH tanah.
 Dibuat sebagai tugas proyek akhir machine learning.
+
+**Demo:** https://penyakit-tanaman-v2.streamlit.app/
 
 **Penulis:** Dia Adinda | **NPM:** 202343500308 |
 **Kampus:** Universitas Indraprasta PGRI
@@ -11,12 +17,21 @@ Dibuat sebagai tugas proyek akhir machine learning.
 
 ```bash
 pip install -r requirements.txt
-python train.py
 streamlit run app.py
 ```
 
 Lalu buka alamat lokal yang tampil di terminal (biasanya
-http://localhost:8501).
+http://localhost:8501). Model terlatih (`model_plant.joblib`)
+sudah termasuk di repo sehingga aplikasi langsung jalan.
+
+## Cara kembang (latih, test, makalah)
+
+```bash
+pip install -r requirements-dev.txt
+python train.py            # latih ulang model + gambar evaluasi
+pytest tests/ -q           # test aplikasi
+python buat_makalah.py     # generate ulang makalah DOCX + PDF
+```
 
 ## Isi folder
 
@@ -35,6 +50,9 @@ http://localhost:8501).
 - `plant_disease_dataset.csv` berisi 10.000 baris data (4 fitur
   numerik, target biner `disease_present`: 0 sehat, 1 sakit).
 - `tests/test_app.py` berisi test otomatis aplikasi.
+- `requirements-dev.txt` berisi dependensi latih, test, dan makalah.
+- `.github/workflows/test.yml` menjalankan test otomatis tiap push.
+- `LICENSE` berisi lisensi MIT proyek.
 
 ## Desain singkat
 
